@@ -1,0 +1,14 @@
+# arquivos baixados de terceiros (mods, videos, instaladores)
+downloads/
+tools/pendente/
+# saidas geradas
+tools/out/
+__pycache__/
+*.pyc
+# saves e configuracao local do jogo
+moonloader/config/
+*.bak
+*.log
+# arte do jogo baixada por tools/baixar_fotos_skins.py (nao distribuir)
+moonloader/recursos/fotos/skin_*.png
+briefing_mods_gta_sa.pdf

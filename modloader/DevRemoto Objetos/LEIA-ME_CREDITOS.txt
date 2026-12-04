@@ -1,0 +1,10 @@
+Objetos do mod Dev Remoto (convertidos para GTA SA com Blender + DragonFF):
+
+dr_notebook (ID 19901): "MacBook Pro 2021" por KangaroOz 3D
+  https://sketchfab.com/3d-models/macbook-pro-2021-37763335f74b497e91906986b170b5d1
+  Licença CC BY-NC 4.0 (uso não comercial, crédito obrigatório)
+dr_notebook_g (ID 19902): "Gaming Laptop" por Blue Lantern
+  https://sketchfab.com/3d-models/gaming-laptop-4e72a2078b3c4a75a821ab09830693fe  - Licença CC BY 4.0
+dr_caixa_nb (ID 19903): "Laptop box" por matousekfoto
+  https://sketchfab.com/3d-models/laptop-box-9635c1d10ce8470ebb663feaf6c71984  - Licença CC BY 4.0
+Alterações: polígonos reduzidos, texturas redimensionadas, escala/orientação ajustadas, colisão simplificada.

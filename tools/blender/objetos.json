@@ -1,0 +1,5 @@
+{
+  "dr_notebook":   { "zip": "macbook_pro_2021.zip", "largura": 0.31, "max_tris": 3000, "tex": 512, "rot": [0, 0, -90], "emissivo": true },
+  "dr_notebook_g": { "zip": "gaming_laptop.zip",    "largura": 0.36, "max_tris": 3000, "tex": 512, "rot": [0, 0, 90],  "emissivo": true },
+  "dr_caixa_nb":   { "zip": "laptop_box.zip",       "largura": 0.42, "max_tris": 1500, "tex": 512, "rot": [90, 0, 0] }
+}
