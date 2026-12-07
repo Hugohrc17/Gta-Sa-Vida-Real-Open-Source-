@@ -122,6 +122,7 @@ c.atributos.energia = 0
 ok, msg = T.podeSessao(c, 'emprego')
 check(not ok and 'exausto' in msg, 'exausto não trabalha')
 c.atributos.energia = 50
+c.necess.fome = 100; c.necess.sono = 100
 g.avancar(c, 60, False)
 check(abs(c.atributos.energia - 65) < 0.01, 'energia recupera descansando (+15/h)')
 

@@ -591,6 +591,8 @@ local function criarContexto()
     LV = LV,
     CR = CR,
     IM = require 'devremoto.imoveis', NAM = require 'devremoto.namoro',
+    NEC = require 'devremoto.necessidades', LAZ = require 'devremoto.atividades',
+    dormir = function() if ctx.atividadesMundo then ctx.atividadesMundo.dormir() end end,
     comprarCarro = function(...) comprarCarro(...) end,
     comprarCarroOnline = function(...) comprarCarroOnline(...) end,
     pintarCarro = function(id, cor) fila[#fila + 1] = { fn = function() return ctx.pintarAgora(id, cor) end } end,
@@ -717,6 +719,11 @@ end
 -- Relógio e simulação
 ------------------------------------------------------------------------
 local function processarSessaoMinuto(c)
+  if ctx.pulando then
+    -- pulando o expediente: exaustão e bloqueio de evento não interrompem o pulo (a energia fica no mínimo, 1)
+    if c.atributos.energia < 1 then c.atributos.energia = 1 end
+    c.bloqueio_ate = 0
+  end
   local r = Tr.minuto(c, ctx.hud.sessao)
   for _, ev in ipairs(r.eventos) do toast('Trabalho', ev, Tema.cor.amarelo) end
   if r.tarefa and not ctx.hud.tarefa and not ctx.pulando then
@@ -752,7 +759,7 @@ local function atualizarRelogio()
   local alvo = c.agora
   if ultimoAgora < 0 then ultimoAgora = alvo end
   local passos = math.min(alvo - ultimoAgora, 1440)
-  local info = { aberto = cel.estaAberto(), carregando = estado ~= 'livre' or ctx.inst ~= nil }
+  local info = { aberto = cel.estaAberto(), carregando = estado ~= 'livre' or ctx.inst ~= nil, dormindo = ctx.dormindo }
   for i = 1, passos do
     c.agora = alvo - passos + i
     local emSessao = estado == 'sessao' and ctx.hud.sessao ~= nil
@@ -765,6 +772,7 @@ local function atualizarRelogio()
   end
   c.agora = alvo
   ultimoAgora = alvo
+  ctx.dormindo = nil
   minutosSemSalvar = minutosSemSalvar + math.max(0, passos)
   if minutosSemSalvar >= 30 then salvarConfig() end
 end
@@ -1725,6 +1733,18 @@ local function avancarHoras(horas)
   setTimeOfDay(nova, m)
 end
 
+-- avança o relógio do jogo em `minutos` (passando pela meia-noite em dois passos, para o mod registrar a virada do dia)
+function avancarMinutos(minutos)
+  local h, m = getTimeOfDay()
+  local total = h * 60 + m + math.floor(minutos)
+  if total >= 1440 then
+    setTimeOfDay(23, 59)
+    wait(100)
+    total = total - 1440
+  end
+  setTimeOfDay(math.floor(total / 60) % 24, total % 60)
+end
+
 local function criarAcoesTeste()
   local function acao(fn)
     return function()
@@ -1927,6 +1947,32 @@ local function processarCheats()
     else
       printStringNow('~r~Nao foi possivel criar a casa', 3000)
     end
+  elseif testCheat('DEVFAZENDA') then
+    if getActiveInterior() ~= 0 or not isCharOnFoot(PLAYER_PED) then
+      printStringNow('~r~Fique a pe, do lado de fora, de frente para a porta da fazenda', 3500)
+      return
+    end
+    local x, y, z = getCharCoordinates(PLAYER_PED)
+    local def = ctx.IM.ajustarFazenda(cfg.carreira, x, y, z, getCharHeading(PLAYER_PED))
+    if def then
+      salvarConfig()
+      print(string.format('[dev_remoto] Porta de %s ajustada: %.3f %.3f %.3f', def.id, x, y, z))
+      printStringNow('~g~Porta ajustada: ' .. U.ascii(def.nome), 4000)
+    else
+      printStringNow('~r~Nenhuma fazenda a menos de 150 m', 3000)
+    end
+  elseif testCheat('DEVRANCHO') then
+    -- visita os ranchos do pack Bootz (um por vez) para escolher quais ficam
+    local R = { { -690, 960, 'Bone County norte (1)' }, { -790, 1109, 'Bone County norte (2)' }, { 3, -28, 'Blueberry' }, { -206, 20, 'Blueberry oeste' },
+                { 1950, 212, 'Red County leste' }, { 1050, -325, 'Dillimore leste' }, { -1393, -893, 'Flint County' } }
+    ctx.ranchoIdx = ((ctx.ranchoIdx or 0) % #R) + 1
+    local r = R[ctx.ranchoIdx]
+    local alvo = isCharInAnyCar(PLAYER_PED) and storeCarCharIsInNoSave(PLAYER_PED) or nil
+    if alvo then warpCharFromCarToCoord(PLAYER_PED, r[1], r[2], 0) end
+    requestCollision(r[1], r[2]); loadScene(r[1], r[2], 50.0); wait(600)
+    local ok, gz = pcall(getGroundZFor3dCoord, r[1], r[2], 300.0)
+    setCharCoordinates(PLAYER_PED, r[1], r[2], (ok and gz and gz > -50) and gz + 1.0 or 60.0)
+    printStringNow('~g~Rancho ' .. ctx.ranchoIdx .. '/' .. #R .. ': ' .. r[3] .. '~n~~w~Digite DEVRANCHO para o proximo', 5000)
   elseif testCheat(CHEAT_CASA_REMOVER) then
     local ok, msg = ctx.IM.removerUltimaExtra(cfg.carreira)
     if ok then salvarConfig() end
@@ -1941,6 +1987,10 @@ local function processarCheats()
     salvarConfig()
     printStringNow('~g~Porta de casa marcada: entregas chegam aqui', 3000)
     print(string.format('[dev_remoto] Porta: %.3f %.3f %.3f', x, y, z))
+  elseif testCheat('DEVREBOQUE') then
+    if ctx.reboqueMundo then ctx.reboqueMundo.criar() end
+  elseif testCheat('DEVCARRETA') then
+    if ctx.reboqueMundo then ctx.reboqueMundo.criar(607) end
   elseif testCheat(CHEAT_RECARREGAR) then
     local carreira = cfg.carreira
     cfg = carregarConfig()
@@ -2170,6 +2220,9 @@ function main()
   ctx.radares = require('devremoto.radares_mundo').criar(ctx)
   ctx.salvar = salvarConfig
   ctx.namoroMundo = require('devremoto.namoro_mundo').criar(ctx)
+  ctx.atividadesMundo = require('devremoto.atividades_mundo').criar(ctx)
+  ctx.reboqueMundo = require('devremoto.reboque_mundo').criar(ctx)
+  ctx.avancarMinutos = avancarMinutos
   if cfg.esconder_dinheiro_hud then definirHudDinheiro(true) end
   pcall(limparOrfaos)
   -- Remove ícones de coordenada "sem sprite" (setas amarelas "Destination") que versões antigas do mod deixaram
@@ -2273,6 +2326,14 @@ function main()
     if ctx.namoroMundo then
       local okN, errN = pcall(ctx.namoroMundo.quadro)
       if not okN and not ctx.namoroErroVisto then ctx.namoroErroVisto = true; print('[dev_remoto] ERRO no namoro (o mod continua): ' .. tostring(errN)) end
+    end
+    if ctx.reboqueMundo then
+      local okR, errR = pcall(ctx.reboqueMundo.quadro)
+      if not okR and not ctx.reboqueErroVisto then ctx.reboqueErroVisto = true; print('[dev_remoto] ERRO no reboque (o mod continua): ' .. tostring(errR)) end
+    end
+    if ctx.atividadesMundo then
+      local okA, errA = pcall(ctx.atividadesMundo.quadro)
+      if not okA and not ctx.lazerErroVisto then ctx.lazerErroVisto = true; print('[dev_remoto] ERRO no lazer (o mod continua): ' .. tostring(errA)) end
     end
     if ctx.radares then
       local okR, errR = pcall(ctx.radares.quadro)
@@ -2395,6 +2456,8 @@ function onScriptTerminate(s, quitGame)
   if ctx and ctx.imoveisMundo then pcall(ctx.imoveisMundo.limpar) end
   if ctx and ctx.radares then pcall(ctx.radares.limpar) end
   if ctx and ctx.namoroMundo then pcall(ctx.namoroMundo.limpar) end
+  if ctx and ctx.atividadesMundo then pcall(ctx.atividadesMundo.limpar) end
+  if ctx and ctx.reboqueMundo then pcall(ctx.reboqueMundo.limpar) end
   if estado ~= 'livre' then
     freezeCharPosition(PLAYER_PED, false)
     clearCharTasksImmediately(PLAYER_PED)

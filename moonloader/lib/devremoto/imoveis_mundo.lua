@@ -27,6 +27,7 @@ function M.criar(ctx)
   ctx.decor = decor
 
   local function decorar(im)
+    if im.caminhavel then return end   -- casa de mod: a mobília é do próprio mod
     local m = IM.achar(ctx.c(), im.id)
     pcall(decor.montar, im.nativo, m and m.estilo, im.interior)
   end
@@ -293,7 +294,7 @@ function M.criar(ctx)
           elseif podeSalvar and isKeyJustPressed(0x48) then
             pcall(function() if ctx.salvar then ctx.salvar() end end)
             local okS = pcall(function()
-              if activateSaveMenu then activateSaveMenu() else callOpcode(0x03D8) end
+              activateSaveMenu()
             end)
             if not okS then printStringNow('~r~Nao foi possivel abrir o menu de salvar', 3000) end
           end

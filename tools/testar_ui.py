@@ -30,6 +30,7 @@ local fake = {
   GetContentRegionAvail = function() return V(500, 400) end,
   GetWindowSize = function() return V(900, 600) end,
   GetCursorScreenPos = function() return V(10, 10) end,
+  GetItemRectMin = function() return V(10, 10) end,
   GetWindowDrawList = function() return dl end,
   GetWindowPos = function() return V(100, 100) end, GetFont = function() return {} end, GetFontSize = function() return 14 end,
   GetCursorPosX = function() return 0 end, GetCursorPosY = function() return 0 end,
@@ -63,7 +64,9 @@ local CR = require 'devremoto.carros'
 local fila, saldo = {}, 50000
 local c = C.novoEstado(); S.inicializar(c)
 local ctx
-ctx = { C = C, P = P, T = Tr, L = L, E = E, D = C.dados, U = C.util, B = B, CL = CL, LV = LV, CR = CR, IM = require 'devremoto.imoveis', NAM = require 'devremoto.namoro',
+getWorkingDirectory = function() return '.' end
+doesFileExist = function() return false end
+ctx = { C = C, P = P, T = Tr, L = L, E = E, D = C.dados, U = C.util, B = B, CL = CL, LV = LV, CR = CR, IM = require 'devremoto.imoveis', NAM = require 'devremoto.namoro', NEC = require 'devremoto.necessidades', LAZ = require 'devremoto.atividades',
   comprarCarro = function() end, registrarCarro = function() end, noCarro = function() return true end, localizarCarro = function() end, venderCarro = function() end,
   trazerNotebook = function() end, moverEstacao = function() end, recolherEstacao = function() end,
   temEstacao = function() return true end, ondeNotebook = function() return '5 m daqui' end,
@@ -139,7 +142,7 @@ local function cenario()
 end
 cenario()
 
-local apps = { 'garagem', 'imoveis', 'tinder', 'telefone', 'zap', 'email', 'mapa', 'devlink', 'trabalho', 'banco', 'bolsa', 'corrida', 'rango', 'agenda',
+local apps = { 'garagem', 'imoveis', 'tinder', 'role', 'saude', 'telefone', 'zap', 'email', 'mapa', 'devlink', 'trabalho', 'banco', 'bolsa', 'corrida', 'rango', 'agenda',
   'loja', 'saude', 'calc', 'ajustes' }
 local abasBanco = { 'inicio', 'cartao', 'investir', 'emprestimo', 'caixinhas', 'extrato', 'nivel', 'mover_dep', 'mover_saq' }
 local function percorrerCelular()

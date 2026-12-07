@@ -123,7 +123,10 @@ local function detalhes(ctx, ui, c)
     ui.modo = ui.modo or 'retirada'
     ui.destino = ui.destino or 'aqui'
     T.suave('Entrega:')
-    for i, a in ipairs({ { 'retirada', 'Retirar na loja (grátis)' }, { 'frete', string.format('Frete cegonha (%s)', din(ctx, ctx.CR.FRETE)) } }) do
+    if car.soRetirada then ui.modo = 'retirada' end
+    local opcoesEntrega = { { 'retirada', 'Retirar na loja (grátis)' } }
+    if not car.soRetirada then opcoesEntrega[2] = { 'frete', string.format('Frete cegonha (%s)', din(ctx, ctx.CR.FRETE)) } end
+    for i, a in ipairs(opcoesEntrega) do
       if i > 1 then imgui.SameLine(0, 4) end
       local sel = ui.modo == a[1]
       if sel then imgui.PushStyleColor(imgui.Col.Button, T.cor.destaque) end

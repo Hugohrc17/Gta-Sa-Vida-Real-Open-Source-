@@ -21,6 +21,9 @@ if exist "%GTA%\modloader\Carros Otimizados" rmdir /S /Q "%GTA%\modloader\Carros
 if exist "%GTA%\modloader\Huntley Otimizado" rmdir /S /Q "%GTA%\modloader\Huntley Otimizado"
 if exist "%GTA%\modloader\Icone Posto" rmdir /S /Q "%GTA%\modloader\Icone Posto"
 xcopy /E /I /Y "%~dp0modloader\Icone Posto" "%GTA%\modloader\Icone Posto"
+rem Sinalizacao BR: lombadas e placas pelo mapa (precisa dos mods Lombadas Brasileiras e TCGTABR - Placas de Transito)
+if exist "%GTA%\modloader\Sinalizacao BR (DevRemoto)" rmdir /S /Q "%GTA%\modloader\Sinalizacao BR (DevRemoto)"
+xcopy /E /I /Y "%~dp0modloader\Sinalizacao BR (DevRemoto)" "%GTA%\modloader\Sinalizacao BR (DevRemoto)"
 echo.
 echo Instalado. Abra o jogo e veja "%GTA%\moonloader\moonloader.log".
 pause

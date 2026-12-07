@@ -11,6 +11,8 @@ local CR = require 'devremoto.carros'
 local Doc = require 'devremoto.documentos'
 local Imo = require 'devremoto.imoveis'
 local Nam = require 'devremoto.namoro'
+local Nec = require 'devremoto.necessidades'
+local Laz = require 'devremoto.atividades'
 local D, U = C.dados, C.util
 
 local M = {}
@@ -51,6 +53,8 @@ function M.inicializar(c, rng)
   Doc.garantir(c)
   Imo.garantir(c)
   Nam.garantir(c, rng)
+  Nec.garantir(c)
+  Laz.garantir(c)
   LV.garantirEstoque(c, rng)
   P.garantirDia(c, rng)
   if not c.boas_vindas then
@@ -75,6 +79,7 @@ function M.tickMinuto(c, emSessao, rng, info)
   LV.tick(c)
   Imo.tickObras(c)
   Nam.tickMinuto(c)
+  for _, aviso in ipairs(Nec.tickMinuto(c, { dormindo = info and info.dormindo })) do CL.notificar(c, 'saude', 'Saúde', aviso) end
   return CL.tick(c, info or {}, rng)
 end
 

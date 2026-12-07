@@ -1,0 +1,3 @@
+(Deixe este arquivo dentro do ModLoader - lido pelo ModLoader como linha do gta.dat)
+
+IPL data\maps\devremoto_sinal.ipl

@@ -61,6 +61,10 @@ function U.horasMin(minutos)
 end
 
 -- "agora" é o relógio absoluto em minutos de jogo: dia * 1440 + hora * 60 + minuto
+-- Dia da semana de um dia de jogo: 0 = segunda ... 6 = domingo (o dia 1 é uma segunda)
+function U.diaSemana(dia) return (dia - 1) % 7 end
+function U.fimDeSemana(dia) return U.diaSemana(dia) >= 5 end
+
 function U.relogio(agora)
   local dia = math.floor(agora / 1440)
   local m = agora % 1440

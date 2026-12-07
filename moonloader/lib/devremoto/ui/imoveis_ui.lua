@@ -9,9 +9,9 @@ local V2, V4 = imgui.ImVec2, imgui.ImVec4
 local function u32(c) return T.u32(c) end
 
 local ABAS = { { 'comprar', 'Comprar' }, { 'alugar', 'Alugar' }, { 'meus', 'Meus imóveis' }, { 'visitas', 'Visitas' } }
-local TIPOS = { { '', 'Todos' }, { 'casa', 'Casa' }, { 'apto', 'Apto' }, { 'mansao', 'Mansão' } }
+local TIPOS = { { '', 'Todos' }, { 'casa', 'Casa' }, { 'apto', 'Apto' }, { 'mansao', 'Mansão' }, { 'fazenda', 'Fazenda' } }
 local ORDENS = { { 'preco', 'Menor preço' }, { 'preco_desc', 'Maior preço' }, { 'area', 'Maior área' } }
-local COR_TIPO = { casa = { 0.30, 0.55, 0.85 }, apto = { 0.55, 0.40, 0.80 }, mansao = { 0.85, 0.62, 0.20 } }
+local COR_TIPO = { casa = { 0.30, 0.55, 0.85 }, apto = { 0.55, 0.40, 0.80 }, mansao = { 0.85, 0.62, 0.20 }, fazenda = { 0.40, 0.65, 0.30 } }
 
 local din = T.din
 

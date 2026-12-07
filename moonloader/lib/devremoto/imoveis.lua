@@ -49,7 +49,7 @@ M.ARQ = {
              total = { rot = 'Reforma total (piso, revestimento e móveis)', f = 1.5 } },
 }
 
-function M.novoEstado() return { lista = {}, visitas = {}, dillimore = { modo = 'morando' }, extras = {} } end
+function M.novoEstado() return { lista = {}, visitas = {}, dillimore = { modo = 'morando' }, extras = {}, ajustes = {} } end
 
 -- Casas extras marcadas pelo jogador no mapa (cheat DEVCASA): condomínios de alto padrão, por exemplo em Juniper Hollow.
 -- Usam o interior de uma casa grande do jogo e ficam sempre anunciadas (venda e aluguel). Ficam gravadas no save (c.imoveis.extras).
@@ -63,6 +63,43 @@ end
 local function doador(nome)
   for _, im in ipairs(K) do if im.nativo == nome and not im.extra then return im end end
 end
+-- Fazendas, sítios e chácaras do mapa (imoveis_fazendas.lua, gerado por tools/gerar_fazendas.py). Reaproveitam o interior de uma casa
+-- do catálogo e ficam sempre anunciadas. A porta gerada é uma estimativa: o cheat DEVFAZENDA (de pé na frente da porta de verdade,
+-- virado para ela) corrige a porta da fazenda mais próxima e grava no save (c.imoveis.ajustes).
+M.FAZENDAS = {}
+for _, f in ipairs(require 'devremoto.imoveis_fazendas') do
+  local d = f.doador and doador(f.doador)
+  if (d or f.caminhavel) and not M.POR_ID[f.id] then
+    local def = U.copia(f)
+    if d then
+      def.quartos, def.area, def.nativo, def.interior = d.quartos, d.area, d.nativo, d.interior
+      def.ix, def.iy, def.iz, def.ia, def.px, def.py, def.pz = d.ix, d.iy, d.iz, d.ia, d.px, d.py, d.pz
+    else
+      def.mod = true        -- casa de mod que se entra a pé: o "interior" fica no próprio mapa (interior 0), sem entrada nativa para ligar/desligar
+    end
+    def.extra, def.sempre = true, true
+    registrarExtra(def)
+    M.FAZENDAS[#M.FAZENDAS + 1] = def
+  end
+end
+local function aplicarAjuste(def, a)
+  for _, k in ipairs({ 'ex', 'ey', 'ez', 'ea', 'sx', 'sy', 'sz', 'sa' }) do def[k] = a[k] end
+end
+function M.ajustarFazenda(c, x, y, z, h)
+  local melhor, dm = nil, 150 ^ 2
+  for _, f in ipairs(M.FAZENDAS) do
+    local d = (f.ex - x) ^ 2 + (f.ey - y) ^ 2
+    if d < dm then melhor, dm = f, d end
+  end
+  if not melhor then return nil end
+  local rad = math.rad(h)
+  local a = { ex = x - math.sin(rad) * 1.5, ey = y + math.cos(rad) * 1.5, ez = z + 0.5, ea = ((h + 180) % 360) - 180,
+              sx = x, sy = y, sz = z, sa = ((h + 360) % 360) - 180 }
+  c.imoveis.ajustes[melhor.id] = a
+  aplicarAjuste(melhor, a)
+  return melhor
+end
+
 function M.novaCasaExtra(c, x, y, z, h, bairro, cidade)
   local lista = c.imoveis.extras
   local n = #lista + 1
@@ -107,6 +144,7 @@ function M.garantir(c)
   if type(c.imoveis) ~= 'table' then c.imoveis = M.novoEstado() end
   U.preencher(c.imoveis, M.novoEstado())
   for _, def in ipairs(c.imoveis.extras) do registrarExtra(U.copia(def)) end
+  for id, a in pairs(c.imoveis.ajustes) do if M.POR_ID[id] then aplicarAjuste(M.POR_ID[id], a) end end
 end
 
 local function est(c) return c.imoveis end

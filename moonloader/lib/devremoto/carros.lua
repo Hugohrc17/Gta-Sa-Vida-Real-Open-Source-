@@ -183,6 +183,7 @@ function M.comprarOnline(c, tipoId, loja, pagamento, opcoes, carteira, entrega, 
   for _, l in ipairs(def.conc) do if l == loja then naLoja = true end end
   if not lj or not naLoja then return false, 'Este carro não é vendido por essa concessionária.' end
   entrega = entrega or { modo = 'retirada' }
+  if def.soRetirada and entrega.modo ~= 'retirada' then return false, def.nome .. ' só pode ser retirado na loja.' end
   local frete = 0
   if entrega.modo == 'frete' then
     if type(entrega.dest) ~= 'table' or not entrega.dest.x then return false, 'Escolha onde o carro deve ser entregue.' end

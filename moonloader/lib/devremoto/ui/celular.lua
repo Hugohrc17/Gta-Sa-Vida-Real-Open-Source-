@@ -14,7 +14,7 @@ local u32 = T.u32
 local W, H = 380, 790          -- tamanho do aparelho
 local BORDA, RAIO = 12, 58     -- moldura e cantos
 local RAIO_TELA = RAIO - 12
-local GRADE = { 'devlink', 'trabalho', 'bolsa', 'corrida', 'garagem', 'imoveis', 'tinder', 'rango', 'agenda', 'loja', 'saude', 'mapa', 'calc', 'ajustes' }
+local GRADE = { 'devlink', 'trabalho', 'bolsa', 'corrida', 'garagem', 'imoveis', 'tinder', 'role', 'rango', 'agenda', 'loja', 'saude', 'mapa', 'calc', 'ajustes' }
 local DOCK = { 'telefone', 'zap', 'email', 'banco' }
 local ROTULOS = { calc = 'Calc', devlink = 'DevLink', trabalho = 'Trabalho' }   -- rótulos curtos na tela inicial
 local DIAS = { 'Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado' }

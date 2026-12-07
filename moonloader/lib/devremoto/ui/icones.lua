@@ -101,6 +101,16 @@ DESENHO.tinder = function(dl, c, s, fg, bg)
   dl:AddCircleFilled(V2(c.x, c.y + s * 0.14), s * 0.11, bg, 16)
 end
 
+DESENHO.role = function(dl, c, s, fg, bg)
+  -- sol sobre ondas
+  dl:AddCircleFilled(V2(c.x, c.y - s * 0.08), s * 0.18, fg, 20)
+  for k = -1, 1 do
+    local a = c.x + k * s * 0.21
+    dl:AddLine(V2(a - s * 0.14, c.y + s * 0.20), V2(a, c.y + s * 0.12), fg, s * 0.05)
+    dl:AddLine(V2(a, c.y + s * 0.12), V2(a + s * 0.14, c.y + s * 0.20), fg, s * 0.05)
+  end
+end
+
 DESENHO.rango = function(dl, c, s, fg, bg)
   dl:PathArcTo(V2(c.x, c.y - s * 0.04), s * 0.30, math.pi, 2 * math.pi, 16)
   dl:PathFillConvex(fg)
@@ -329,7 +339,7 @@ end
 I.cores = {
   telefone = { 0.20, 0.78, 0.35 }, zap = { 0.15, 0.70, 0.40 }, email = { 0.20, 0.50, 0.95 }, mapa = { 0.95, 0.35, 0.30 },
   devlink = { 0.05, 0.40, 0.75 }, trabalho = { 0.45, 0.32, 0.22 }, banco = { 0.50, 0.25, 0.80 }, bolsa = { 0.10, 0.60, 0.45 },
-  corrida = { 0.10, 0.10, 0.12 }, garagem = { 0.20, 0.28, 0.45 }, imoveis = { 0.15, 0.55, 0.50 }, tinder = { 0.95, 0.30, 0.38 }, rango = { 0.92, 0.25, 0.25 }, agenda = { 0.96, 0.96, 0.96 }, loja = { 0.20, 0.55, 0.95 },
+  corrida = { 0.10, 0.10, 0.12 }, garagem = { 0.20, 0.28, 0.45 }, imoveis = { 0.15, 0.55, 0.50 }, tinder = { 0.95, 0.30, 0.38 }, role = { 0.98, 0.60, 0.12 }, rango = { 0.92, 0.25, 0.25 }, agenda = { 0.96, 0.96, 0.96 }, loja = { 0.20, 0.55, 0.95 },
   saude = { 0.96, 0.96, 0.96 }, calc = { 0.18, 0.18, 0.20 }, ajustes = { 0.45, 0.47, 0.52 },
 }
 local FG_ESCURO = { agenda = true, saude = true }

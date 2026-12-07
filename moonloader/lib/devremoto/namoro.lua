@@ -135,6 +135,8 @@ function M.appeal(c)
   Doc.garantir(c)
   local cnhOk = Doc.cnhValida(c)
   l[#l + 1] = cnhOk and { 'CNH em dia', 0.03 } or { 'CNH irregular', -0.08 }
+  local humor = require('devremoto.necessidades').humor(c)
+  l[#l + 1] = { humor >= 55 and 'Bom humor' or 'Humor', (humor - 50) / 100 * 0.12 }
   local t = 0
   for _, x in ipairs(l) do t = t + x[2] end
   return U.clamp(t, 0.05, 0.90), l, fc
@@ -389,6 +391,7 @@ function M.finalizar(c, encId, res)
   if e.pago == false then d = d - 6; detalhes[#detalhes + 1] = 'a conta ficou sem pagar' end
   if res.voltou then d = d + 2 else d = d - 3; detalhes[#detalhes + 1] = 'ficou sem carona pra casa' end
   d = U.clamp(d, -15, 28)
+  require('devremoto.necessidades').aplicar(c, { diversao = d >= 0 and 25 or 8, social = d >= 0 and 25 or 10 })
   p.afinidade = U.clamp(p.afinidade + d, -20, 100)
   p.confianca = U.clamp(p.confianca + (d > 0 and 3 or -3), 0, 100)
   p.encontros = p.encontros + 1

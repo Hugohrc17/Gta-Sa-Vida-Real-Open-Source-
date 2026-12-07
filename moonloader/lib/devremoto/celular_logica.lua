@@ -17,12 +17,12 @@ M.wallpapers = {
 }
 
 M.cardapio = {
-  { id = 'burger', nome = 'X-Tudo + fritas',   preco = 32, vida = 35, energia = 15, tempo = 20 },
-  { id = 'pizza',  nome = 'Pizza grande',      preco = 55, vida = 60, energia = 20, tempo = 30 },
-  { id = 'acai',   nome = 'Açaí 500 ml',       preco = 24, vida = 15, energia = 30, tempo = 15 },
-  { id = 'marmita',nome = 'Marmita fitness',   preco = 28, vida = 45, energia = 25, tempo = 25 },
+  { id = 'burger', nome = 'X-Tudo + fritas',   preco = 32, vida = 35, energia = 15, fome = 45, tempo = 20 },
+  { id = 'pizza',  nome = 'Pizza grande',      preco = 55, vida = 60, energia = 20, fome = 70, diversao = 5, tempo = 30 },
+  { id = 'acai',   nome = 'Açaí 500 ml',       preco = 24, vida = 15, energia = 30, fome = 25, tempo = 15 },
+  { id = 'marmita',nome = 'Marmita fitness',   preco = 28, vida = 45, energia = 25, fome = 60, tempo = 25 },
   { id = 'cafe',   nome = 'Café (pacote c/ 5)',preco = 70, cafe = 5, tempo = 15 },
-  { id = 'energ',  nome = 'Energético',        preco = 12, energia = 40, tempo = 10 },
+  { id = 'energ',  nome = 'Energético',        preco = 12, energia = 40, fome = 5, tempo = 10 },
 }
 
 M.bateria_gasto_aberto = 0.18   -- % por minuto de jogo com o celular aberto
@@ -342,6 +342,7 @@ function M.tick(c, info, rng)
       for _, item in ipairs(M.cardapio) do
         if item.id == p.id then
           if item.energia then C.ajustarEnergia(c, item.energia) end
+          require('devremoto.necessidades').aplicar(c, { fome = item.fome, diversao = item.diversao })
           if item.cafe then c.inventario.cafe = (c.inventario.cafe or 0) + item.cafe end
           r.comida[#r.comida + 1] = item
           M.notificar(c, 'rango', 'Rango', 'Seu pedido chegou: ' .. item.nome)

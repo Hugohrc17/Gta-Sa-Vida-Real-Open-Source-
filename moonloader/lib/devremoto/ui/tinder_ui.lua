@@ -73,7 +73,11 @@ local function avatar(p, tam)
   dl:AddRectFilled(V2(hx - hr * 1.02, hy - hr * 0.28), V2(hx + hr * 1.02, hy + hr * 0.15), u32(V4(pele[1], pele[2], pele[3], 1)))   -- testa
   dl:AddCircleFilled(V2(hx - hr * 0.38, hy + hr * 0.05), hr * 0.09, u32(V4(0.1, 0.08, 0.08, 1)), 12)
   dl:AddCircleFilled(V2(hx + hr * 0.38, hy + hr * 0.05), hr * 0.09, u32(V4(0.1, 0.08, 0.08, 1)), 12)
-  dl:AddBezierCubic(V2(hx - hr * 0.35, hy + hr * 0.45), V2(hx - hr * 0.15, hy + hr * 0.7), V2(hx + hr * 0.15, hy + hr * 0.7), V2(hx + hr * 0.35, hy + hr * 0.45), u32(V4(0.65, 0.2, 0.25, 1)), math.max(1, tam * 0.025), 12)
+  local boca = u32(V4(0.65, 0.2, 0.25, 1))
+  local esp = math.max(1, tam * 0.025)
+  dl:AddLine(V2(hx - hr * 0.35, hy + hr * 0.45), V2(hx - hr * 0.15, hy + hr * 0.60), boca, esp)
+  dl:AddLine(V2(hx - hr * 0.15, hy + hr * 0.60), V2(hx + hr * 0.15, hy + hr * 0.60), boca, esp)
+  dl:AddLine(V2(hx + hr * 0.15, hy + hr * 0.60), V2(hx + hr * 0.35, hy + hr * 0.45), boca, esp)
   dl:AddRect(V2(x0, y0), V2(x1, y1), u32(V4(1, 1, 1, 0.35)), tam * 0.12, 0, 2)
   imgui.Dummy(V2(tam, tam))
 end

@@ -12,9 +12,12 @@ K.concessionarias = {
   ottos = { nome = "Otto's Autos", cidade = 'San Fierro', x = -1657.0, y = 1212.0, raio = 38, desc = 'Seminovos e populares.' },
   wang  = { nome = 'Wang Cars',    cidade = 'San Fierro', x = -1955.0, y = 285.0,  raio = 42, desc = 'Esportivos e importados.' },
   vegas = { nome = 'Vegas Car Show', cidade = 'Las Venturas', x = 2162.5, y = 1403.0, raio = 40, desc = 'Luxo, SUVs e superesportivos.' },
+  jettech = { nome = 'Jet Tech Náutica', cidade = 'Las Payasadas', x = -224.3, y = 2680.2, raio = 40, desc = 'Jet ski, carretinhas e off-road. Loja do Mod Jetski.' },
 }
 
-K.categorias = { 'Popular', 'Sedã', 'SUV', 'Picape', 'Esportivo', 'Superesportivo', 'Moto' }
+K.categorias = { 'Popular', 'Sedã', 'SUV', 'Picape', 'Esportivo', 'Superesportivo', 'Moto', 'Off-road', 'Náutico', 'Reboque' }
+-- Campos extras: soRetirada = true (compra online só para retirar na loja, sem frete); consumo = 0 = sem combustível
+-- (reboques, e o jet ski, que ficaria parado no mar sem posto).
 
 -- modelo = ID do modelo no jogo (nativos conferidos em data/vehicles.ide).
 K.carros = {
@@ -60,6 +63,11 @@ K.carros = {
   { id = 'fcr900',   modelo = 521, nome = 'FCR-900',  cat = 'Moto', preco = 74900,  conc = { 'wang', 'vegas' }, consumo = 4.8, tanque = 17, moto = true },
   { id = 'nrg500',   modelo = 522, nome = 'NRG-500',  cat = 'Moto', preco = 149900, conc = { 'vegas' }, consumo = 5.8, tanque = 18, moto = true },
   { id = 'quad',     modelo = 471, nome = 'Quadriciclo', cat = 'Moto', preco = 41900, conc = { 'ottos' }, consumo = 4.0, tanque = 12, moto = true },
+  -- off-road, náutico e reboques
+  { id = 'bfinjection', modelo = 424, nome = 'BF Injection (buggy)', cat = 'Off-road', preco = 89900, conc = { 'ottos', 'vegas', 'jettech' }, consumo = 14.0, tanque = 45 },
+  { id = 'seadoo',   modelo = 668, nome = 'Jet Ski Sea-Doo', marca = 'Sea-Doo', cat = 'Náutico', preco = 54900, conc = { 'jettech' }, consumo = 0, tanque = 1, soRetirada = true, ano = 2018 },   -- Mod Jetski (id 668)
+  { id = 'carretinha_jet', modelo = 611, nome = 'Carretinha para jet ski', cat = 'Reboque', preco = 6900, conc = { 'jettech', 'ottos' }, consumo = 0, tanque = 1, reboque = true },   -- Mod Jetski substitui o Utility Trailer (611)
+  { id = 'carreta_plataforma', modelo = 607, nome = 'Carreta plataforma (carros e motos)', cat = 'Reboque', preco = 38900, conc = { 'jettech', 'vegas' }, consumo = 0, tanque = 1, reboque = true },
 }
 
 -- Cores de carro do jogo (índices de carcols.dat) usadas na compra (neutras e populares)

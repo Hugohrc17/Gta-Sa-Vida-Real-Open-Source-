@@ -107,6 +107,11 @@ são marcadas no jogo (veja cheats).
 
 **Documentos e multas.** CNH com pontos (pagar para remover), radares físicos no mapa com aviso do limite, suspensão e infrações.
 
+**Necessidades e rolê.** Cinco barras (fome, sono, higiene, diversão, social) formam o **humor**, que muda o apelo no Tinder; fome ou sono
+no fundo gastam energia. Rango mata a fome; dormir em casa (app Saúde) recupera o sono. Nas praias de Santa Maria e Verona aparece gente
+(mais no fim de semana e de dia), um ambulante e o menu do rolê (**Y**): banho de mar, vôlei, pôr do sol, milho e água de coco.
+App **Rolê** no celular lista as atividades, horários e GPS. Para criar mais lazer, edite `atividades_catalogo.lua`.
+
 **Namoro.** App Tinder: perfis com personalidade (6 nativas do jogo + gerados), conversa pelo Zap, encontros marcados com busca em casa.
 As fotos dos perfis vêm de `python tools/baixar_fotos_skins.py` (sem elas aparece um retrato desenhado).
 

@@ -67,7 +67,9 @@ check(N.encontroAberto(c) is not None, 'janela do encontro aberta')
 c.banco.saldo = 5000
 ok, msg = N.cobrar(c, e, 0)
 check(ok and c.banco.saldo < 5000, 'conta do encontro paga: ' + msg)
+c.necess.diversao, c.necess.social = 10, 10
 d, det, _ = N.finalizar(c, e.id, lua.eval("{cenas={'%s','%s'}, atraso=0, voltou=true}" % (fav, fav)))
+check(c.necess.diversao >= 30 and c.necess.social >= 30, 'encontro rende diversão e social')
 check(d > 10 and e.estado == 'feito', f'encontro excelente: +{d} ({det})')
 check(p.afinidade >= N.AFIN_FICANDO and p.estado == 'ficando', f'estágio ficando (afinidade {p.afinidade})')
 

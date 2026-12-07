@@ -203,6 +203,7 @@ A.rango = function(ctx, ui)
       local ef = {}
       if item.vida then ef[#ef + 1] = '+' .. item.vida .. ' vida' end
       if item.energia then ef[#ef + 1] = '+' .. item.energia .. ' energia' end
+      if item.fome then ef[#ef + 1] = '+' .. item.fome .. ' fome' end
       if item.cafe then ef[#ef + 1] = '+' .. item.cafe .. ' cafés' end
       T.suave(table.concat(ef, '  •  ') .. string.format('  •  %d min', item.tempo))
       if T.botaoPrimario(string.format('Pedir $%d', preco)) then
@@ -247,6 +248,19 @@ A.saude = function(ctx, ui)
   local e = c.atributos.energia
   T.barra('Energia', e / 100, e < 25 and T.cor.vermelho or T.cor.amarelo, string.format('%d%%', e))
   T.suave(string.format('Cafés: %d', c.inventario.cafe or 0))
+  imgui.Spacing()
+  local NEC = ctx.NEC
+  if NEC.ATIVO then
+  local hum = NEC.humor(c)
+  T.barra('Humor: ' .. NEC.rotuloHumor(hum), hum / 100, hum < 35 and T.cor.vermelho or hum < 55 and T.cor.amarelo or T.cor.verde, string.format('%d%%', math.floor(hum)))
+  for _, b in ipairs(NEC.BARRAS) do
+    local v = NEC.valor(c, b.id)
+    T.barra(b.nome, v / 100, v < 25 and T.cor.vermelho or v < 50 and T.cor.amarelo or T.cor.verde, string.format('%d%%', math.floor(v)))
+  end
+  if ctx.dormir then
+    if T.botaoPrimario('Dormir em casa (até 7h)') then ctx.dormir() end
+  end
+  end
   imgui.Spacing()
   if c.emprego and c.emprego.saude then T.cor_txt(T.cor.verde, 'Plano de saúde ativo (vida cheia ao iniciar o expediente).')
   else T.suave('Sem plano de saúde. Vagas CLT costumam oferecer.') end
@@ -451,9 +465,10 @@ end
 
 A.imoveis = function(ctx, ui) require('devremoto.ui.imoveis_ui').desenhar(ctx, ui) end
 A.tinder = function(ctx, ui) require('devremoto.ui.tinder_ui').desenhar(ctx, ui) end
+A.role = function(ctx, ui) require('devremoto.ui.role_ui').desenhar(ctx, ui) end
 
 A.nomes = {
-  imoveis = 'Imóveis', tinder = 'Tinder',
+  imoveis = 'Imóveis', tinder = 'Tinder', role = 'Rolê',
   telefone = 'Telefone', zap = 'Zap', email = 'E-mail', mapa = 'Mapa', devlink = 'DevLink', trabalho = 'Trabalho',
   garagem = 'Meu Carro', banco = 'Ipê Bank', bolsa = 'Bolsa', corrida = 'Corrida', rango = 'Rango', agenda = 'Agenda', loja = 'DevShop',
   saude = 'Saúde', calc = 'Calculadora', ajustes = 'Ajustes',
