@@ -21,8 +21,8 @@ function M.criar(ctx)
 
   local function dims(modelo)
     local ok, x1, y1, z1, x2, y2, z2 = pcall(getModelDimensions, modelo)
-    if ok and x1 then return x2 - x1, y2 - y1, z2 - z1, z1, z2 end
-    return 1.8, 4.2, 1.5, -0.8, 0.7
+    if ok and x1 then return x2 - x1, y2 - y1, z2 - z1, z1, z2, y1, y2 end
+    return 1.8, 4.2, 1.5, -0.8, 0.7, -2.1, 2.1
   end
 
   local function limpar_cargas()
@@ -67,29 +67,30 @@ function M.criar(ctx)
       aviso('Reboque ~y~solto~w~.')
       return true
     end
-    local _, cl = dims(getCarModel(car))
-    local _, tl = dims(getCarModel(t))
-    local px, py, pz = getOffsetFromCarInWorldCoords(car, 0, -(cl / 2 + tl / 2 + 0.3), 0)
-    local tx, ty = getCarCoordinates(t)
-    local carregada = cargas[t] and #cargas[t] > 0
-    -- se já está colada atrás do carro, só engata (mexer nela de novo a jogava para o lado); com carga em cima também não a teletransporta
-    if not carregada and (tx - px) ^ 2 + (ty - py) ^ 2 > 2.5 ^ 2 then
-      setCarCoordinates(t, px, py, pz)
+    -- Alinha o ponto de engate: a ponta da carreta (fim da caixa de colisão, y máximo) encosta na traseira do carro (y mínimo).
+    -- Antes o centro da carreta ia para um ponto estimado e o jogo a puxava de lado ao engatar.
+    local _, _, _, _, _, cy1 = dims(getCarModel(car))
+    local _, _, _, _, _, _, ty2 = dims(getCarModel(t))
+    local oy = cy1 - ty2
+    local function posicionar()
+      local px, py, pz = getOffsetFromCarInWorldCoords(car, 0, oy, 0)
+      setCarCoordinates(t, px, py, pz + 0.1)
       setCarHeading(t, getCarHeading(car))
+      pcall(setCarForwardSpeed, t, 0.0)
     end
-    attachTrailerToCab(t, car)
-    wait(150)
-    -- se a física a jogou longe, recoloca e engata de novo
-    if existe(t) then
-      local ax, ay, az = getCarCoordinates(t)
-      local bx, by, bz = getCarCoordinates(car)
-      if (ax - bx) ^ 2 + (ay - by) ^ 2 + (az - bz) ^ 2 > (cl / 2 + tl / 2 + 5) ^ 2 then
-        setCarCoordinates(t, px, py, pz + 0.3)
-        setCarHeading(t, getCarHeading(car))
-        attachTrailerToCab(t, car)
+    local ok = false
+    for _ = 1, 8 do
+      posicionar()
+      attachTrailerToCab(t, car)
+      wait(120)
+      if existe(t) and isTrailerAttachedToCab(t, car) then
+        -- confirma que ficou atrás do carro e não foi arremessada
+        local ax, ay, az = getCarCoordinates(t)
+        local px, py, pz = getOffsetFromCarInWorldCoords(car, 0, oy, 0)
+        if (ax - px) ^ 2 + (ay - py) ^ 2 < 4.0 ^ 2 then ok = true break end
       end
     end
-    aviso('Reboque ~g~engatado~w~.')
+    if ok then aviso('Reboque ~g~engatado~w~.') else aviso('~r~Nao engatou: deixe o carro parado, de frente para a carreta, e tente de novo.') end
     return true
   end
 
@@ -144,13 +145,81 @@ function M.criar(ctx)
     -- não marca como "não mais necessário": o jogo apagava a carreta quando um carro era carregado em cima dela
   end
 
-  function o.limpar() cargas = {} end
+  function o.limpar() cargas = {}; mao = nil end
 
   -- por quadro
+  -- Reboque na água: o jogo o destruía ao encostar (perda total). Carreta não toma dano de água: a vida fica no máximo.
+  local ultimaAgua = 0
+  local function protegerAgua()
+    local agora = getGameTimer()
+    if agora - ultimaAgua < 150 then return end
+    ultimaAgua = agora
+    for _, v in ipairs(getAllVehicles()) do
+      if existe(v) and R.REBOQUES[getCarModel(v)] then
+        local ok, na = pcall(isCarInWater, v)
+        if ok and na then
+          setCarHealth(v, 1000)
+          pcall(setCarProofs, v, true, true, true, true, true)
+        end
+      end
+    end
+  end
+
+  -- Carreta na mão (HOME): a pé, perto de uma carreta, segura e arrasta/empurra até o lugar certo; HOME de novo solta.
+  -- Se você está na ponta do engate, ela vem atrás de você (puxar); se está na traseira, ela vai à sua frente (empurrar).
+  local TECLA_MAO = 0x24      -- HOME
+  local mao = nil             -- { t, modo = 'puxar'|'empurrar', ty1, ty2 }
+
+  local function carretaMaisPerto(px, py, pz)
+    local melhor, md = nil, 6.5 * 6.5
+    for _, v in ipairs(getAllVehicles()) do
+      if existe(v) and R.REBOQUES[getCarModel(v)] then
+        local x, y, z = getCarCoordinates(v)
+        local d = (x - px) ^ 2 + (y - py) ^ 2 + (z - pz) ^ 2
+        if d < md then melhor, md = v, d end
+      end
+    end
+    return melhor
+  end
+
+  local function pegarNaMao(t)
+    for _, v in ipairs(getAllVehicles()) do   -- se estiver engatada em algum carro, solta antes
+      if existe(v) and not R.REBOQUES[getCarModel(v)] and isTrailerAttachedToCab(t, v) then detachTrailerFromCab(t, v) end
+    end
+    local px, py = getCharCoordinates(PLAYER_PED)
+    local lx, ly = R.paraLocal(getCarHeading(t), px - select(1, getCarCoordinates(t)), py - select(2, getCarCoordinates(t)))
+    local _, _, _, _, _, y1, y2 = dims(getCarModel(t))
+    mao = { t = t, modo = ly > 0 and 'puxar' or 'empurrar', y1 = y1, y2 = y2 }
+    aviso(mao.modo == 'puxar' and 'Carreta na mao: ~y~ande~w~ para puxar. ~y~HOME~w~ solta.' or 'Carreta na mao: ~y~ande~w~ para empurrar. ~y~HOME~w~ solta.')
+  end
+
+  local function moverNaMao()
+    if not mao or not existe(mao.t) or isCharInAnyCar(PLAYER_PED) then mao = nil return false end
+    local px, py, pz = getCharCoordinates(PLAYER_PED)
+    local h = getCharHeading(PLAYER_PED)
+    local r = math.rad(h)
+    local fx, fy = -math.sin(r), math.cos(r)               -- frente do jogador
+    local d = (mao.modo == 'puxar') and -(mao.y2 + 0.9) or (-mao.y1 + 0.9)   -- origem da carreta em relação ao jogador (ao longo da frente)
+    setCarCoordinates(mao.t, px + fx * d, py + fy * d, pz - 0.55)
+    setCarHeading(mao.t, h)
+    pcall(setCarForwardSpeed, mao.t, 0.0)
+    return true
+  end
+
   -- A PÉ (o jet ski não deixa o personagem subir em terra): DELETE carrega o veículo mais próximo na carreta mais próxima;
   -- INSERT solta o veículo carregado que estiver perto.
   local function quadroAPe()
     local px, py, pz = getCharCoordinates(PLAYER_PED)
+    if mao then
+      if moverNaMao() then
+        printStringNow('~y~HOME~w~ soltar a carreta', 100)
+        if isKeyJustPressed(TECLA_MAO) then mao = nil aviso('Carreta ~y~solta~w~.') end
+        return
+      end
+    end
+    local tr = carretaMaisPerto(px, py, pz)
+    local dica = tr and '   ~y~HOME~w~ pegar a carreta na mao' or ''
+    if tr and isKeyJustPressed(TECLA_MAO) then pegarNaMao(tr) return end
     local agora = getGameTimer()
     if agora - ultimo > 2000 then ultimo = agora; limpar_cargas() end
     local melhor, md = nil, 6.5 * 6.5
@@ -161,10 +230,13 @@ function M.criar(ctx)
         if d < md then melhor, md = v, d end
       end
     end
-    if not melhor then return end
+    if not melhor then
+      if tr then printStringNow(dica, 100) end
+      return
+    end
     local t, lista, i = achar_carga(melhor)
     if t then
-      printStringNow('~y~INSERT~w~ soltar da carreta', 100)
+      printStringNow('~y~INSERT~w~ soltar da carreta' .. dica, 100)
       if isKeyJustPressed(TECLA) then descarregar(melhor, t, lista, i) end
       return
     end
@@ -181,12 +253,17 @@ function M.criar(ctx)
         end
       end
     end
-    if not plat then return end
-    printStringNow('~y~DELETE~w~ carregar este veiculo na carreta', 100)
+    if not plat then
+      if tr then printStringNow(dica, 100) end
+      return
+    end
+    printStringNow('~y~DELETE~w~ carregar este veiculo na carreta' .. dica, 100)
     if isKeyJustPressed(TECLA_CARGA) then carregar(melhor, plat) end
   end
 
   function o.quadro()
+    pcall(protegerAgua)
+    if isCharInAnyCar(PLAYER_PED) then mao = nil end
     if ctx.emAcao then return end
     if not isCharInAnyCar(PLAYER_PED) then quadroAPe() return end
     local car = storeCarCharIsInNoSave(PLAYER_PED)

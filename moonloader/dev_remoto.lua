@@ -1135,8 +1135,8 @@ local function atualizarBlipCarro(car, vivo)
   local px, py = getCharCoordinates(PLAYER_PED)
   local d2 = (x - px) ^ 2 + (y - py) ^ 2
   if d2 < BLIP_PERTO ^ 2 then removerBlipCarro(car.id) return end        -- perto: sem ícone
-  if d2 < BLIP_LONGE ^ 2 then return end                                  -- faixa de histerese: mantém como está
   local b = carrosBlips[car.id]
+  if d2 < BLIP_LONGE ^ 2 and not (b and (b.x - x) ^ 2 + (b.y - y) ^ 2 > 625) then return end   -- faixa de histerese: mantém, a menos que o ícone esteja em lugar errado
   if b and (b.x - x) ^ 2 + (b.y - y) ^ 2 < 100 then return end            -- já marcado no lugar certo
   removerBlipCarro(car.id)
   local ok, blip = pcall(addBlipForCoord, x, y, z)
@@ -1328,6 +1328,12 @@ local function gerenciarCarros()
           tostring(car.nome), px0, py0, car.pos.x, car.pos.y)) end
         toast('Garagem', 'O carro estava em um local que o jogo bloqueia (garagem). Ele foi levado para a rua mais próxima.', Tema.cor.amarelo)
         salvarConfig()
+      elseif (not existe or isCarDead(h)) and (CR.POR_ID[car.tipo] or {}).reboque and car.pos then
+        -- carreta destruída (ex.: encostou na água): não é perda total, volta a nascer na última posição segura
+        if existe then pcall(deleteCar, h) end
+        carrosVivos[car.id] = nil
+        removerBlipCarro(car.id)
+        toast('Carreta', 'A carreta foi recuperada na última posição.', Tema.cor.amarelo)
       elseif not existe or isCarDead(h) then
         -- destruído: perda total (com seguro, indenização)
         carrosVivos[car.id] = nil
@@ -1361,6 +1367,11 @@ local function gerenciarCarros()
         else
           atualizarBlipCarro(car, true)      -- carro parado, fora de você: ícone no mapa
           local cx, cy = getCarCoordinates(h)
+          -- todo carro vivo lembra onde está (a bolinha do mapa e o recriar usavam a última posição em que você dirigiu, ex.: em casa)
+          if getCarSpeed(h) < 40 then
+            local _, _, cz = getCarCoordinates(h)
+            car.pos = { x = cx, y = cy, z = cz, h = getCarHeading(h), interior = 0 }
+          end
           if (cx - px) ^ 2 + (cy - py) ^ 2 < 64 then ctx.trace_ate = math.max(ctx.trace_ate or 0, getGameTimer() + 3000) end   -- diagnóstico: rastro ao chegar perto do carro (porta abrindo)
           if (cx - px) ^ 2 + (cy - py) ^ 2 > DIST_SUMIR ^ 2 then removerVeiculoCarro(car) end
         end
@@ -2390,6 +2401,15 @@ function main()
           ultimaChecagem = agora
           limparOrfaos()
           if not objetosIntactos() then criarObjetos() end
+          -- os móveis da estação sumiam (só o visual) depois de ficar longe/carregar o mapa: recria quando você chega perto
+          local e2 = cfg.estacao
+          if e2 and (e2.interior or 0) == 0 then
+            local qx, qy = getCharCoordinates(PLAYER_PED)
+            local d2 = (qx - e2.x) ^ 2 + (qy - e2.y) ^ 2
+            if d2 < 80 ^ 2 then
+              if not ctx.estPerto then ctx.estPerto = true; criarObjetos() end
+            elseif d2 > 160 ^ 2 then ctx.estPerto = false end
+          end
         end
         local est = cfg.estacao
         if est and getActiveInterior() == est.interior and isCharOnFoot(PLAYER_PED) and estacaoAtiva() then

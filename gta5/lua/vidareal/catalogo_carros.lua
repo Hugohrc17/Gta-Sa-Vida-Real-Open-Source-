@@ -1,0 +1,46 @@
+-- vidareal/catalogo_carros.lua - Concessionária do GTA 5: carros do jogo base e dos add-ons instalados.
+-- spawn = nome do modelo; preco em $ do jogo (escala do salário do mod); tanque (L) e consumo (L/100 km).
+-- Para vender um add-on novo, instale-o em mods/update/x64/dlcpacks, ative no dlclist e acrescente a linha aqui.
+
+return {
+  { spawn = '23rngr',  nome = 'Ford Ranger WT 2023', cat = 'Picape',   preco = 280000, tanque = 80, consumo = 12.0, addon = true },
+  { spawn = 'hrv2024', nome = 'Honda HR-V 2024',     cat = 'SUV',      preco = 180000, tanque = 50, consumo = 7.5,  addon = true },
+  { spawn = 'panto',   nome = 'Benefactor Panto',    cat = 'Compacto', preco = 8000,   tanque = 35, consumo = 5.5 },
+  { spawn = 'blista',  nome = 'Dinka Blista',        cat = 'Compacto', preco = 16000,  tanque = 45, consumo = 7.0 },
+  { spawn = 'issi2',   nome = 'Weeny Issi',          cat = 'Compacto', preco = 18000,  tanque = 40, consumo = 6.5 },
+  { spawn = 'premier', nome = 'Declasse Premier',    cat = 'Sedã',     preco = 22000,  tanque = 55, consumo = 9.0 },
+  { spawn = 'fugitive', nome = 'Cheval Fugitive',    cat = 'Sedã',     preco = 38000,  tanque = 60, consumo = 9.5 },
+  { spawn = 'tailgater', nome = 'Obey Tailgater',    cat = 'Sedã',     preco = 55000,  tanque = 60, consumo = 10.0 },
+  { spawn = 'schafter2', nome = 'Benefactor Schafter', cat = 'Sedã',   preco = 65000,  tanque = 65, consumo = 10.5 },
+  { spawn = 'granger', nome = 'Declasse Granger',    cat = 'SUV',      preco = 70000,  tanque = 80, consumo = 13.0 },
+  { spawn = 'baller',  nome = 'Gallivanter Baller',  cat = 'SUV',      preco = 90000,  tanque = 80, consumo = 12.5 },
+  { spawn = 'cavalcade', nome = 'Albany Cavalcade',  cat = 'SUV',      preco = 110000, tanque = 85, consumo = 13.5 },
+  { spawn = 'bison',   nome = 'Bravado Bison',       cat = 'Picape',   preco = 60000,  tanque = 80, consumo = 12.5 },
+  { spawn = 'sandking', nome = 'Vapid Sandking',     cat = 'Picape',   preco = 90000,  tanque = 90, consumo = 14.0 },
+  { spawn = 'gauntlet', nome = 'Bravado Gauntlet',   cat = 'Muscle',   preco = 85000,  tanque = 65, consumo = 14.0 },
+  { spawn = 'dominator', nome = 'Vapid Dominator',   cat = 'Muscle',   preco = 100000, tanque = 70, consumo = 14.5 },
+  { spawn = 'buffalo', nome = 'Bravado Buffalo',     cat = 'Esportivo', preco = 120000, tanque = 65, consumo = 12.5 },
+  { spawn = 'sultan',  nome = 'Karin Sultan',        cat = 'Esportivo', preco = 130000, tanque = 60, consumo = 11.5 },
+  { spawn = 'elegy2',  nome = 'Annis Elegy RH8',     cat = 'Esportivo', preco = 190000, tanque = 62, consumo = 13.0 },
+  { spawn = 'jester',  nome = 'Dinka Jester',        cat = 'Esportivo', preco = 240000, tanque = 62, consumo = 13.5 },
+  { spawn = 'banshee', nome = 'Bravado Banshee',     cat = 'Esportivo', preco = 260000, tanque = 65, consumo = 14.5 },
+  { spawn = 'carbonizzare', nome = 'Grotti Carbonizzare', cat = 'Esportivo', preco = 340000, tanque = 62, consumo = 13.5 },
+  { spawn = 'comet2',  nome = 'Pfister Comet',       cat = 'Esportivo', preco = 380000, tanque = 64, consumo = 13.0 },
+  { spawn = 'feltzer2', nome = 'Benefactor Feltzer', cat = 'Esportivo', preco = 420000, tanque = 70, consumo = 14.0 },
+  { spawn = 'sanchez', nome = 'Maibatsu Sanchez',    cat = 'Moto',     preco = 14000,  tanque = 12, consumo = 4.0 },
+  { spawn = 'bati',    nome = 'Pegassi Bati 801',    cat = 'Moto',     preco = 45000,  tanque = 16, consumo = 5.5 },
+  -- off-road (UTV/buggy/quadriciclo do jogo base; cabem na carreta de carros)
+  { spawn = 'blazer',      nome = 'Nagasaki Blazer',       cat = 'Off-road', preco = 18000, tanque = 14, consumo = 5.0 },
+  { spawn = 'bifta',       nome = 'BF Bifta',              cat = 'Off-road', preco = 32000, tanque = 40, consumo = 9.0 },
+  { spawn = 'bfinjection', nome = 'BF Injection',          cat = 'Off-road', preco = 38000, tanque = 45, consumo = 9.5 },
+  { spawn = 'dune',        nome = 'BF Dune Buggy',         cat = 'Off-road', preco = 55000, tanque = 50, consumo = 10.5 },
+  -- reboque e náutico (sem tanque: o mod não cobra combustível; reboque = carreta, não dá para dirigir)
+  { spawn = 'boattrailer', nome = 'Carreta de barco',      cat = 'Reboque',  preco = 9000,  tanque = 0, consumo = 0, reboque = true, sem_combustivel = true },
+  { spawn = 'tr2',         nome = 'Carreta de carros',     cat = 'Reboque',  preco = 28000, tanque = 0, consumo = 0, reboque = true, sem_combustivel = true },
+  { spawn = 'trflat',      nome = 'Carreta plataforma',    cat = 'Reboque',  preco = 22000, tanque = 0, consumo = 0, reboque = true, sem_combustivel = true },
+  { spawn = 'cartrailer',  nome = 'Carreta aberta de carro', cat = 'Reboque',  preco = 16000, tanque = 0, consumo = 0, reboque = true, sem_combustivel = true, addon = true },
+  { spawn = 'trailersmall', nome = 'Carreta pequena',      cat = 'Reboque',  preco = 6000,  tanque = 0, consumo = 0, reboque = true, sem_combustivel = true },
+  { spawn = 'baletrailer', nome = 'Carreta de fazenda',    cat = 'Reboque',  preco = 7000,  tanque = 0, consumo = 0, reboque = true, sem_combustivel = true },
+  { spawn = 'seashark',    nome = 'Speedophile Seashark',  cat = 'Náutico',  preco = 18000, tanque = 0, consumo = 0, sem_combustivel = true },
+  { spawn = 'dinghy',      nome = 'Nagasaki Dinghy',       cat = 'Náutico',  preco = 38000, tanque = 0, consumo = 0, sem_combustivel = true },
+}

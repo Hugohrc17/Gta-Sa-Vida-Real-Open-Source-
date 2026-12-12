@@ -84,7 +84,7 @@ end
 
 local function cartaoAnuncio(ctx, st, a, oferta)
   local im = a.im
-  imgui.PushIDInt(tonumber(im.id:sub(3)) + (oferta == 'aluguel' and 1000 or 0))
+  imgui.PushIDStr(im.id .. '_' .. oferta)   -- o id inteiro (o número sozinho repetia entre 'im02' e 'fz02' e embaralhava os cartões)
   T.cartao('anuncio', 118, function()
     miniatura(im, 78)
     imgui.SameLine(0, 10)

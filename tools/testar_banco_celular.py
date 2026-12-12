@@ -78,8 +78,8 @@ B.atualizarNivel(c2, 0)
 check(c2.banco.nivel == 'infinite', 'histerese: 1M ainda é Infinite (>60% do piso)')
 c2.banco.saldo = 500000
 B.atualizarNivel(c2, 0)
-check(c2.banco.nivel == 'black', 'patrimônio 500k -> volta para Black')
-check(any('Ipê Bank' in m.assunto for m in c2.email.mensagens.values()), 'e-mail de mudança de nível')
+check(c2.banco.nivel == 'infinite', 'patrimônio cai para 500k: o nível Infinite não é perdido')
+check(any('Ipê Bank' in m.assunto for m in c2.email.mensagens.values()), 'e-mail de mudança de nível (subida)')
 
 # ---------------- renda fixa
 c3 = g.novo(); c3.banco.saldo = 10000

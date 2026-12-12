@@ -137,7 +137,7 @@ function B.atualizarNivel(c, carteira)
   for i, n in ipairs(B.niveis) do
     if pat >= n.patrimonio and i > novo then novo = i end
   end
-  while novo > 1 and pat < B.niveis[novo].patrimonio * 0.6 do novo = novo - 1 end
+  -- o nível conquistado nunca é perdido (conta e cartão não são rebaixados quando o saldo baixa)
   if novo ~= atual then
     cb.nivel = B.niveis[novo].id
     local n = B.niveis[novo]
@@ -551,6 +551,15 @@ function B.novoDia(c, rng)
       cb.score = math.max(0, cb.score - 30)
       eventos[#eventos + 1] = 'Parcela do empréstimo atrasada (saldo insuficiente). Score caiu.'
     end
+  end
+  -- score sobe todo mês de quem está em dia: sem atraso (+10), saldo na conta (+8 acima de 10 mil, +15 acima de 100 mil) e renda (+5)
+  if mensal then
+    local ganho = 0
+    local emDia = ct.atraso == 0 and (not cb.emprestimo or cb.emprestimo.atrasadas == 0)
+    if emDia then ganho = ganho + 10 end
+    if cb.saldo >= 100000 then ganho = ganho + 15 elseif cb.saldo >= 10000 then ganho = ganho + 8 end
+    if c.emprego then ganho = ganho + 5 end
+    if emDia and ganho > 0 then cb.score = math.min(1000, cb.score + ganho) end
   end
   return eventos
 end
